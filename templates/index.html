@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HireHound - Resume Screening</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="app-bar">
+        <svg class="logo-mark" width="44" height="44" viewBox="0 0 180 210">
+            <ellipse cx="55" cy="115" rx="26" ry="34" fill="#E8A33D" transform="rotate(-24 55 115)"/>
+            <ellipse cx="125" cy="115" rx="26" ry="34" fill="#E8A33D" transform="rotate(24 125 115)"/>
+            <circle cx="90" cy="105" r="42" fill="#6C5CE7" stroke="#1F2229" stroke-width="3"/>
+            <ellipse cx="90" cy="130" rx="20" ry="15" fill="#F7F8FA" stroke="#1F2229" stroke-width="3"/>
+            <circle cx="90" cy="133" r="6" fill="#1F2229"/>
+            <path d="M84,140 Q90,146 96,140" fill="none" stroke="#1F2229" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="72" cy="97" r="6.5" fill="#1F2229"/>
+            <circle cx="74" cy="95" r="2" fill="#F7F8FA"/>
+            <circle cx="110" cy="97" r="13" fill="#F7F8FA" stroke="#1F2229" stroke-width="3.5"/>
+            <circle cx="110" cy="97" r="5" fill="#1F2229"/>
+            <line x1="119" y1="106" x2="128" y2="115" stroke="#1F2229" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="logo-text">
+            <span class="logo">HireHound</span>
+            <span class="tagline">AI-powered resume screening</span>
+        </div>
+        <a href="/history" class="nav-link" title="View screening history">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+            History
+        </a>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode"><span class="knob" id="theme-knob">☀</span></button>
+    </header>
+
+    <main>
+        <div class="card">
+            <h1>Screen candidates</h1>
+            <p class="subtitle">Add a job description and upload resumes to get a ranked shortlist.</p>
+
+            <div class="hero-note">
+                HireHound compares each resume against the job description and scores how closely they match — no manual reading required.
+            </div>
+
+            <form id="screen-form" action="/upload_resumes" method="POST" enctype="multipart/form-data">
+                <div class="section">
+                    <h3>Job Description</h3>
+                    <textarea name="job_description" rows="7" placeholder="Paste the job description here..."></textarea>
+                    <div class="or-divider">or</div>
+                    <div class="file-input-wrapper">
+                        <label>Upload a file (PDF or DOCX)</label>
+                        <input type="file" id="jd-file" name="job_description_file" accept=".pdf,.docx">
+                        <div class="file-count" id="jd-file-count"></div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>Resumes</h3>
+                    <div class="file-input-wrapper">
+                        <label>Select one or more resumes (PDF or DOCX)</label>
+                        <input type="file" id="resume-files" name="resumes" multiple accept=".pdf,.docx">
+                        <div class="file-count" id="resume-file-count"></div>
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn">Screen resumes</button>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.getElementById('jd-file').addEventListener('change', function() {
+            const el = document.getElementById('jd-file-count');
+            el.textContent = this.files.length === 1 ? this.files[0].name : '';
+        });
+
+        document.getElementById('resume-files').addEventListener('change', function() {
+            const el = document.getElementById('resume-file-count');
+            const n = this.files.length;
+            el.textContent = n === 0 ? '' : (n === 1 ? '1 file selected' : n + ' files selected');
+        });
+
+        document.getElementById('screen-form').addEventListener('submit', function() {
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner"></span>Analyzing resumes...';
+        });
+    </script>
+
+    <script>
+        function setKnobIcon(isDark) {
+            const knob = document.getElementById("theme-knob");
+            if (knob) knob.textContent = isDark ? "\u{1F319}" : "\u2600";
+        }
+        function applyTheme() {
+            const saved = localStorage.getItem("hirehound-theme");
+            const isDark = saved === "dark";
+            if (isDark) document.documentElement.setAttribute("data-theme", "dark");
+            setKnobIcon(isDark);
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            if (isDark) {
+                document.documentElement.removeAttribute("data-theme");
+                localStorage.setItem("hirehound-theme", "light");
+                setKnobIcon(false);
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+                localStorage.setItem("hirehound-theme", "dark");
+                setKnobIcon(true);
+            }
+        }
+        applyTheme();
+    </script>
+</body>
+</html>

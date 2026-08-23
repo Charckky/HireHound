@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HireHound - Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="app-bar">
+        <svg class="logo-mark" width="44" height="44" viewBox="0 0 180 210">
+            <ellipse cx="55" cy="115" rx="26" ry="34" fill="#E8A33D" transform="rotate(-24 55 115)"/>
+            <ellipse cx="125" cy="115" rx="26" ry="34" fill="#E8A33D" transform="rotate(24 125 115)"/>
+            <circle cx="90" cy="105" r="42" fill="#6C5CE7" stroke="#1F2229" stroke-width="3"/>
+            <ellipse cx="90" cy="130" rx="20" ry="15" fill="#F7F8FA" stroke="#1F2229" stroke-width="3"/>
+            <circle cx="90" cy="133" r="6" fill="#1F2229"/>
+            <path d="M84,140 Q90,146 96,140" fill="none" stroke="#1F2229" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="72" cy="97" r="6.5" fill="#1F2229"/>
+            <circle cx="74" cy="95" r="2" fill="#F7F8FA"/>
+            <circle cx="110" cy="97" r="13" fill="#F7F8FA" stroke="#1F2229" stroke-width="3.5"/>
+            <circle cx="110" cy="97" r="5" fill="#1F2229"/>
+            <line x1="119" y1="106" x2="128" y2="115" stroke="#1F2229" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <div class="logo-text">
+            <span class="logo">HireHound</span>
+            <span class="tagline">AI-powered resume screening</span>
+        </div>
+        <a href="/history" class="nav-link" title="View screening history">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+            History
+        </a>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode"><span class="knob" id="theme-knob">☀</span></button>
+    </header>
+
+    <main>
+        <div class="card">
+            <h1>Ranked candidates</h1>
+            <p class="subtitle">Highest match score first.</p>
+
+            {% if skipped %}
+            <div class="skipped-notice">
+                <b>Note:</b> some files were skipped:
+                <ul>
+                {% for item in skipped %}
+                    <li>{{ item }}</li>
+                {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% for candidate in ranked %}
+            <div class="candidate-card">
+                <div class="candidate-top">
+                    <div class="candidate-rank">{{ loop.index }}</div>
+                    <div class="candidate-main">
+                        <div class="candidate-name">{{ candidate.filename }}</div>
+                        <div class="bar-container">
+                            <div class="bar-fill tier-{{ candidate.tier }}" style="width: {{ candidate.score }}%;"></div>
+                        </div>
+                    </div>
+                    <div class="candidate-score tier-{{ candidate.tier }}">{{ candidate.score }}%</div>
+                </div>
+
+                <div class="candidate-details">
+                    {% if candidate.info.matched_skills %}
+                    <div class="detail-row">
+                        <span class="detail-label">Matched skills</span>
+                        <span class="skill-tags">
+                            {% for skill in candidate.info.matched_skills %}
+                            <span class="skill-tag matched">{{ skill }}</span>
+                            {% endfor %}
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    {% if candidate.info.skills %}
+                    <div class="detail-row">
+                        <span class="detail-label">All skills found</span>
+                        <span class="skill-tags">
+                            {% for skill in candidate.info.skills %}
+                            <span class="skill-tag">{{ skill }}</span>
+                            {% endfor %}
+                        </span>
+                    </div>
+                    {% endif %}
+
+                    {% if candidate.info.education %}
+                    <div class="detail-row">
+                        <span class="detail-label">Education</span>
+                        <span>{{ candidate.info.education[0] }}</span>
+                    </div>
+                    {% endif %}
+
+                    {% if candidate.info.experience_years %}
+                    <div class="detail-row">
+                        <span class="detail-label">Experience</span>
+                        <span>{{ candidate.info.experience_years }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+
+            <a href="/export/{{ session_id }}/csv" class="export-btn">Export as CSV</a>
+            <a href="/export/{{ session_id }}/pdf" class="export-btn">Export as PDF</a>
+            <a href="/" class="back-link">← Screen more resumes</a>
+        </div>
+    </main>
+
+    <script>
+        function setKnobIcon(isDark) {
+            const knob = document.getElementById("theme-knob");
+            if (knob) knob.textContent = isDark ? "\u{1F319}" : "\u2600";
+        }
+        function applyTheme() {
+            const saved = localStorage.getItem("hirehound-theme");
+            const isDark = saved === "dark";
+            if (isDark) document.documentElement.setAttribute("data-theme", "dark");
+            setKnobIcon(isDark);
+        }
+        function toggleTheme() {
+            const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+            if (isDark) {
+                document.documentElement.removeAttribute("data-theme");
+                localStorage.setItem("hirehound-theme", "light");
+                setKnobIcon(false);
+            } else {
+                document.documentElement.setAttribute("data-theme", "dark");
+                localStorage.setItem("hirehound-theme", "dark");
+                setKnobIcon(true);
+            }
+        }
+        applyTheme();
+    </script>
+</body>
+</html>
