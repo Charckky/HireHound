@@ -2,7 +2,6 @@
 
 Resume screening and candidate matching system built with Python and Flask. Uses TF-IDF and cosine similarity to score resumes against a job description, and spaCy to pull out skills, education, and experience.
 
-Final year project, BSc Computer Science.
 
  Features
 
